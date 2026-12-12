@@ -1,0 +1,7 @@
+; BẢN NHÁP (tuần 1) - chưa chạy thử.
+; /etc/unbound/rpz/blocklist.rpz (dự kiến)
+$TTL 300
+@   SOA localhost. root.localhost. 2026121101 3600 600 86400 300
+    NS  localhost.
+blocked-demo.example.com     CNAME .
+*.blocked-demo.example.com   CNAME .

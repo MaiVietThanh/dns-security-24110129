@@ -1,0 +1,53 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Liberation Sans, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryBorderColor":"#232f3e","lineColor":"#444444","clusterBkg":"#ffffff","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"basis","nodeSpacing":35,"rankSpacing":70,"padding":12}}}%%
+flowchart LR
+  subgraph LAB["AWS Learner Lab · us-east-1 · IAM: LabRole / LabInstanceProfile · Tag: Project=dns-security, Owner=24110129"]
+    direction LR
+    subgraph VPC["VPC mặc định (172.31.0.0/16)"]
+      direction LR
+      CLIENT["<b>EC2 'client'</b><br/>t3.micro · Amazon Linux<br/>DNS = IP private của dns-fw<br/>truy vấn thường + mô phỏng độc hại"]
+      subgraph FW["EC2 'dns-fw' · t3.micro · SG: cổng 53 chỉ từ VPC"]
+        direction TB
+        UPD["<b>update_lists</b> (cron)<br/>tải lists/ + threat feed từ S3<br/>→ file .rpz, reload"]
+        UNB["<b>Unbound RPZ</b> (thay DNS Firewall)<br/><i>2. xét lần lượt các RPZ zone</i><br/>1 allowlist → PASSTHRU (ALLOW)<br/>2 blocklist → NXDOMAIN<br/>3 threat-feed → NODATA<br/>4 policy → local data (OVERRIDE)<br/>5 watchlist → disabled + log (ALERT)<br/><i>chặn trả về: NXDOMAIN / NODATA / IP trang chặn</i>"]
+        SHIP["<b>ship_logs.py</b> (cron 5 phút)<br/>log Unbound → JSON<br/>giống Resolver query log"]
+        CWA["<b>CloudWatch agent</b><br/>đọc log Unbound"]
+      end
+    end
+    R53["<b>Route 53 Resolver</b><br/>Amazon DNS 169.254.169.253<br/>(upstream)"]
+    S3[("<b>Amazon S3</b><br/>querylogs/dt=YYYY-MM-DD/<br/>lists/ · athena-results/")]
+    ATH["<b>Amazon Athena</b><br/>+ Glue Data Catalog<br/>SQL phát hiện bất thường"]
+    CWL["<b>CloudWatch Logs</b><br/>metric filter + alarm"]
+    SNS["<b>Amazon SNS</b><br/>email cảnh báo"]
+    CFN["<b>AWS CloudFormation</b><br/>IaC: tạo lại toàn bộ tài nguyên"]
+    NA["<b>Route 53 Resolver DNS Firewall<br/>+ Query logging</b><br/>không khả dụng trong Learner Lab<br/>(đã kiểm tra 05/12/2026)"]
+  end
+  NET["<b>Internet</b><br/>tên miền thật"]
+  USER["<b>Sinh viên / GV</b><br/>Athena console"]
+  LEG["<b>Chú thích</b><br/>khung liền: bắt buộc<br/>khung đứt: tùy chọn (giám sát)<br/>khung xám: không khả dụng<br/>mũi tên đứt: phản hồi chặn / điều khiển"]
+
+  CLIENT -->|"1. truy vấn DNS"| UNB
+  UNB -.->|"3b. chặn"| CLIENT
+  UNB -->|"3a. cho phép"| R53
+  R53 <--> NET
+  UNB -->|"4. ghi log"| SHIP
+  SHIP -->|"5. JSON"| S3
+  S3 <-->|"6. đọc log / ghi kết quả"| ATH
+  ATH <-.->|"7. truy vấn SQL / xem kết quả"| USER
+  UNB -->|"8. log"| CWA
+  CWA -->|"8. log"| CWL
+  CWL -->|"9. alarm"| SNS
+  UPD -->|"nạp + reload"| UNB
+
+  classDef core fill:#ffffff,stroke:#232f3e,stroke-width:1.6px,color:#111;
+  classDef opt fill:#ffffff,stroke:#8a6d3b,stroke-width:1.4px,stroke-dasharray:6 4,color:#111;
+  classDef na fill:#f1f1f1,stroke:#9a9a9a,stroke-width:1.2px,stroke-dasharray:4 4,color:#777;
+  classDef ext fill:#eef5fb,stroke:#2f80c4,stroke-width:1.4px,color:#111;
+  classDef leg fill:#fffbea,stroke:#d4a017,stroke-width:1px,color:#333,text-align:left;
+  class CLIENT,UNB,UPD,SHIP,R53,S3,ATH,CFN core;
+  class CWA,CWL,SNS opt;
+  class NA na;
+  class NET,USER ext;
+  class LEG leg;
+  style LAB fill:#fafafa,stroke:#232f3e,stroke-width:1.5px
+  style VPC fill:#f3faf3,stroke:#2e7d32,stroke-width:1.5px
+  style FW fill:#fff4e5,stroke:#ff9900,stroke-width:1.8px
