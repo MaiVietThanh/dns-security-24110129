@@ -2,6 +2,7 @@
 
 Đồ án môn Điện toán đám mây, nhóm đề tài Security & Compliance, đợt 2.
 GVHD: Huỳnh Xuân Phụng · Sinh viên: Mai Viết Thành (24110129) · Làm cá nhân.
+Link github: https://github.com/MaiVietThanh/dns-security-24110129
 
 Tên đề tài gốc: *DNS Security with Route 53 Resolver DNS Firewall and Query Log Analysis*.
 
