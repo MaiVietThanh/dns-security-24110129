@@ -1,0 +1,7 @@
+; watchlist.rpz - ALERT: zone này có rpz-action-override: disabled
+; nên CNAME . KHÔNG được áp dụng: chỉ ghi log "rpz-disabled", truy vấn vẫn trả IP thật
+$TTL 300
+@   IN SOA localhost. root.localhost. 2026121301 3600 600 86400 300
+    IN NS  localhost.
+wikipedia.org                 CNAME .
+*.wikipedia.org               CNAME .

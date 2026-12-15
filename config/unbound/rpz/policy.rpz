@@ -1,0 +1,7 @@
+; policy.rpz - BLOCK OVERRIDE: trả IP của dns-fw, nơi nginx hiện trang chặn
+; __DNSFW_IP__ được 02_sync_rpz.sh thay bằng IP private của dns-fw
+$TTL 300
+@   IN SOA localhost. root.localhost. 2026121301 3600 600 86400 300
+    IN NS  localhost.
+facebook.com                  A __DNSFW_IP__
+*.facebook.com                A __DNSFW_IP__

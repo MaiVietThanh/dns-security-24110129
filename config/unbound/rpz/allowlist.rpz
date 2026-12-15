@@ -1,0 +1,9 @@
+; allowlist.rpz - ALLOW: cho qua (rpz-passthru), ưu tiên cao nhất
+; Mỗi tên miền 2 dòng: tên chính và *.tên (tên miền con)
+$TTL 300
+@   IN SOA localhost. root.localhost. 2026121301 3600 600 86400 300
+    IN NS  localhost.
+amazonaws.com                 CNAME rpz-passthru.
+*.amazonaws.com               CNAME rpz-passthru.
+; ngoại lệ: example.net bị chặn ở blocklist nhưng www.example.net vẫn cho qua
+www.example.net               CNAME rpz-passthru.

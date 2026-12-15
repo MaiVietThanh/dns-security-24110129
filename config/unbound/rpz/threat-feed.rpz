@@ -1,0 +1,7 @@
+; threat-feed.rpz - BLOCK NODATA: CNAME *. = NOERROR nhưng không có bản ghi
+; Tuần 2: 1 tên miền thử. Tuần 3: update_lists.sh sinh file này từ URLhaus.
+$TTL 300
+@   IN SOA localhost. root.localhost. 2026121301 3600 600 86400 300
+    IN NS  localhost.
+example.org                   CNAME *.
+*.example.org                 CNAME *.

@@ -1,7 +1,7 @@
-; BẢN NHÁP (tuần 1) - chưa chạy thử.
-; /etc/unbound/rpz/blocklist.rpz (dự kiến)
+; blocklist.rpz - BLOCK NXDOMAIN: CNAME . = trả "tên miền không tồn tại"
+; Dùng tên miền có thật để thấy rõ khác biệt trước/sau khi chặn
 $TTL 300
-@   SOA localhost. root.localhost. 2026121101 3600 600 86400 300
-    NS  localhost.
-blocked-demo.example.com     CNAME .
-*.blocked-demo.example.com   CNAME .
+@   IN SOA localhost. root.localhost. 2026121301 3600 600 86400 300
+    IN NS  localhost.
+example.net                   CNAME .
+*.example.net                 CNAME .
