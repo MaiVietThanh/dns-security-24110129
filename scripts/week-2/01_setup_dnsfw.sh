@@ -33,7 +33,8 @@ install -m 755 /opt/dnsfw/scripts/week-2/02_sync_rpz.sh /usr/local/bin/sync_rpz.
 
 echo "== 5. Bat Unbound"
 unbound-checkconf
-systemctl enable --now unbound
+systemctl enable unbound
+systemctl restart unbound
 sleep 2
 systemctl is-active unbound
 ss -lnup | grep ':53 ' || true
