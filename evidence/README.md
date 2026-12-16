@@ -31,3 +31,11 @@
 | [03](week-2/03-cai-dns-fw.png) | 15/12 | Chạy `01_setup_dnsfw.sh`: Unbound 1.17.1, nghe 127.0.0.1:53 và 172.31.25.34:53, nginx OK. Lần đầu lỗi do cấu hình nháp tuần 1 |
 | [04a](week-2/04a-servfail-dnssec.png) | 15/12 | Lỗi: bật DNSSEC validator thì `amazon.com` SERVFAIL ("no signatures from 169.254.169.253") |
 | [04](week-2/04-dns-fw-dig-thu.png) | 15/12 | Sau khi bỏ validator: `amazon.com` NOERROR có IP, `example.net` NXDOMAIN (`rpz: applied [blocklist]`), đủ 5 zone RPZ |
+| [05](week-2/05-ec2-client.png) | 16/12 | EC2 `client` t3.micro, IP private 172.31.23.153, `client-sg`, LabRole |
+| [06](week-2/06-client-tro-dns.png) | 16/12 | Client trỏ systemd-resolved về dns-fw: `DNS Servers 172.31.25.34`, `DNS Domain ~.` |
+| [07](week-2/07-tc2-blocklist-nxdomain.png) | 16/12 | TC0 `amazon.com` có IP; allowlist `www.example.net` có IP; TC2 `example.net`, `a.example.net` NXDOMAIN |
+| [07a](week-2/07a-test-cases-day-du.png) | 16/12 | Ảnh gốc đầy đủ của `04_test_cases.sh` (ảnh 07–09 cắt từ ảnh này) |
+| [08](week-2/08-tc4-trang-chan.png) | 16/12 | TC4 policy: `facebook.com` trả IP dns-fw 172.31.25.34, HTTP ra trang "Tên miền bị chặn" |
+| [09](week-2/09-tc5-watchlist.png) | 16/12 | TC3 thử: `example.org` A/AAAA NOERROR không bản ghi (NODATA); TC5: `wikipedia.org` vẫn có IP; hỏi thẳng dns-fw NXDOMAIN |
+| [10](week-2/10-log-rpz-applied.png) | 16/12 | Log dns-fw: `rpz: applied` đủ 5 zone với IP client; `[watchlist] wikipedia.org. rpz-disabled` (ALERT ghi log, không chặn) |
+| [11](week-2/11-cap-nhat-blocklist-tu-s3.png) | 16/12 | Sửa `blocklist.rpz` trên S3 (thêm `neverssl.com`), `sync_rpz.sh` nạp lại: client từ có IP thành NXDOMAIN |
