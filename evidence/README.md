@@ -19,3 +19,15 @@
 | [11](week-1/11-ssm-test-perm-cli-checks.png) | 11/12 | Session Manager trên EC2 `test-perm`: chạy bằng LabRole, ghi CloudWatch Logs và S3 |
 | [12](week-1/12-log-stream-hello.png) | 11/12 | Log stream `test` có dòng `hello` do EC2 ghi |
 | [13](week-1/13-ec2-test-perm-terminated.png) | 11/12 | EC2 `test-perm` được terminate sau khi kiểm tra |
+
+## Tuần 2
+
+Ảnh terminal là phiên Session Manager trên EC2, giờ theo UTC (lệnh `date` ở đầu ảnh).
+
+| Ảnh | Ngày | Nội dung |
+|---|---|---|
+| [01](week-2/01-dnsfw-sg-them-cong-80.png) | 15/12 | `dnsfw-sg` thêm HTTP 80 từ 172.31.0.0/16 cho trang chặn (tổng 3 rule) |
+| [02](week-2/02-ec2-dns-fw.png) | 15/12 | EC2 `dns-fw` t3.micro, IP private 172.31.25.34, IAM role LabRole, `dnsfw-sg` |
+| [03](week-2/03-cai-dns-fw.png) | 15/12 | Chạy `01_setup_dnsfw.sh`: Unbound 1.17.1, nghe 127.0.0.1:53 và 172.31.25.34:53, nginx OK. Lần đầu lỗi do cấu hình nháp tuần 1 |
+| [04a](week-2/04a-servfail-dnssec.png) | 15/12 | Lỗi: bật DNSSEC validator thì `amazon.com` SERVFAIL ("no signatures from 169.254.169.253") |
+| [04](week-2/04-dns-fw-dig-thu.png) | 15/12 | Sau khi bỏ validator: `amazon.com` NOERROR có IP, `example.net` NXDOMAIN (`rpz: applied [blocklist]`), đủ 5 zone RPZ |
