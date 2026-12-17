@@ -39,3 +39,7 @@
 | [09](week-2/09-tc5-watchlist.png) | 16/12 | TC3 thử: `example.org` A/AAAA NOERROR không bản ghi (NODATA); TC5: `wikipedia.org` vẫn có IP; hỏi thẳng dns-fw NXDOMAIN |
 | [10](week-2/10-log-rpz-applied.png) | 16/12 | Log dns-fw: `rpz: applied` đủ 5 zone với IP client; `[watchlist] wikipedia.org. rpz-disabled` (ALERT ghi log, không chặn) |
 | [11](week-2/11-cap-nhat-blocklist-tu-s3.png) | 16/12 | Sửa `blocklist.rpz` trên S3 (thêm `neverssl.com`), `sync_rpz.sh` nạp lại: client từ có IP thành NXDOMAIN |
+| [12](week-2/12-ship-logs-dry-run.png) | 17/12 | `ship_logs.py --dry-run`: 271 dòng log → 151 bản ghi JSON, có account_id, vpc_id lấy từ metadata EC2 |
+| [13](week-2/13-ship-logs-len-s3.png) | 17/12 | Chạy `ship_logs.py`: ghi `.json.gz` vào `querylogs/dt=2026-12-15/16/17/`; đọc lại 3 bản ghi JSON từ S3 |
+| [14](week-2/14-s3-querylogs-dt.png) | 17/12 | S3 console: phân vùng `dt=2026-12-17/` có file chạy tay (19:08) và file cron tự ghi (19:10) |
+| [15](week-2/15-cron-ship-logs.png) | 17/12 | `/etc/cron.d/dnsfw` (5 phút đẩy log, 30 phút tải RPZ); log cron ghi S3 lúc 12:10, 12:15, 12:20 UTC |

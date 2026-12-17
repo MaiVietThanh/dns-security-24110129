@@ -1,0 +1,37 @@
+# Log mẫu của Unbound trên EC2 dns-fw (172.31.25.34), file /var/log/unbound/unbound.log
+# Lấy ngày 17/12/2026 sau khi chạy 04_test_cases.sh trên client (172.31.23.153). Giờ theo UTC.
+#
+# Dòng "rpz: applied": [zone] <luật khớp> <hành động> <IP client>@<cổng> <tên hỏi> <loại> <lớp>
+#   hành động: rpz-passthru (ALLOW), rpz-nxdomain (BLOCK NXDOMAIN), rpz-nodata (BLOCK NODATA),
+#              rpz-local-data (BLOCK OVERRIDE), rpz-disabled (ALERT, không chặn)
+# Dòng "reply": <IP client> <tên hỏi> <loại> <lớp> <rcode> <thời gian xử lý (giây)> <1 = trả từ cache> <số byte>
+# ship_logs.py đọc 2 loại dòng này và chuyển thành JSON (event = rpz_applied / reply).
+
+Dec 16 02:25:18 unbound[1951:0] info: rpz: applied [blocklist] example.net. rpz-nxdomain 172.31.23.153@38160 example.net. A IN
+Dec 16 02:31:27 unbound[1951:0] info: rpz: applied [blocklist] neverssl.com. rpz-nxdomain 172.31.23.153@41742 neverssl.com. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [allowlist] www.example.net. rpz-passthru 172.31.23.153@46075 www.example.net. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [blocklist] example.net. rpz-nxdomain 172.31.23.153@40792 example.net. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [blocklist] *.example.net. rpz-nxdomain 172.31.23.153@42078 a.example.net. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [threat-feed] example.org. rpz-nodata 172.31.23.153@35003 example.org. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [threat-feed] example.org. rpz-nodata 172.31.23.153@59056 example.org. AAAA IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [policy] facebook.com. rpz-local-data 172.31.23.153@37272 facebook.com. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [policy] facebook.com. rpz-local-data 172.31.23.153@55458 facebook.com. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [policy] facebook.com. rpz-local-data 172.31.23.153@41920 facebook.com. AAAA IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [watchlist] wikipedia.org. rpz-disabled 172.31.23.153@39571 wikipedia.org. A IN
+Dec 17 12:05:34 unbound[1968:0] info: rpz: applied [blocklist] example.net. rpz-nxdomain 172.31.23.153@42697 example.net. A IN
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 amazon.com. A IN NOERROR 0.001180 0 87
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 www.example.net. A IN NOERROR 0.003430 0 76
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 example.net. A IN NXDOMAIN 0.000000 1 40
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 a.example.net. A IN NXDOMAIN 0.000000 1 42
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 example.org. A IN NOERROR 0.000000 1 40
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 example.org. AAAA IN NOERROR 0.000000 1 40
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 facebook.com. A IN NOERROR 0.000000 1 57
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 facebook.com. A IN NOERROR 0.000000 1 46
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 facebook.com. AAAA IN NOERROR 0.000000 1 30
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 facebook.com.ec2.internal. AAAA IN NXDOMAIN 0.003005 0 104
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 wikipedia.org. A IN NOERROR 0.002103 0 58
+Dec 17 12:05:34 unbound[1968:0] reply: 172.31.23.153 example.net. A IN NXDOMAIN 0.000000 1 40
+Dec 17 12:05:10 unbound[1968:0] info: rpz: applied [allowlist] *.amazonaws.com. rpz-passthru 172.31.23.153@49513 ssmmessages.us-east-1.amazonaws.com. AAAA IN
+Dec 17 12:05:10 unbound[1968:0] reply: 172.31.23.153 ssmmessages.us-east-1.amazonaws.com. AAAA IN NOERROR 0.000000 1 148
+Dec 17 12:05:10 unbound[1968:0] info: rpz: applied [allowlist] *.amazonaws.com. rpz-passthru 172.31.23.153@51199 ssmmessages.us-east-1.amazonaws.com. A IN
+Dec 17 12:05:10 unbound[1968:0] reply: 172.31.23.153 ssmmessages.us-east-1.amazonaws.com. A IN NOERROR 0.000000 1 80
