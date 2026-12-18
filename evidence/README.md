@@ -43,3 +43,7 @@
 | [13](week-2/13-ship-logs-len-s3.png) | 17/12 | Chạy `ship_logs.py`: ghi `.json.gz` vào `querylogs/dt=2026-12-15/16/17/`; đọc lại 3 bản ghi JSON từ S3 |
 | [14](week-2/14-s3-querylogs-dt.png) | 17/12 | S3 console: phân vùng `dt=2026-12-17/` có file chạy tay (19:08) và file cron tự ghi (19:10) |
 | [15](week-2/15-cron-ship-logs.png) | 17/12 | `/etc/cron.d/dnsfw` (5 phút đẩy log, 30 phút tải RPZ); log cron ghi S3 lúc 12:10, 12:15, 12:20 UTC |
+| [16](week-2/16-athena-bang-query-logs.png) | 17/12 | Athena: database `dnslogs`, bảng `query_logs` (partition projection theo `dt`), `SELECT ... LIMIT 10` đọc được log từ S3, quét 4.32 KB |
+| [17](week-2/17-tc1-luu-luong-nen.png) | 17/12 | TC1 lưu lượng nền trên client: 13:25:05–13:55:08 UTC, 593 truy vấn trong 30 phút |
+| [18](week-2/18-athena-bi-chan.png) | 17/12 | `sql/02_blocked_alerted.sql`: đủ 5 zone (allowlist, blocklist, threat-feed, policy, watchlist ALERT), 684 ms, quét 6.69 KB |
+| [19](week-2/19-athena-top-ten-mien.png) | 17/12 | `sql/03_top_domains.sql`: top 20 tên miền, có các tên miền nền của TC1, 537 ms, quét 6.69 KB |

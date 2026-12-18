@@ -1,4 +1,4 @@
--- BẢN NHÁP (tuần 1) - sẽ chạy thử khi có log thật ở tuần 2.
+-- Tuần 2: tạo database và bảng (chạy trong Athena, us-east-1). Đã chạy 17/12/2026, xem evidence/week-2/16.
 CREATE DATABASE IF NOT EXISTS dnslogs;
 
 CREATE EXTERNAL TABLE dnslogs.query_logs (
