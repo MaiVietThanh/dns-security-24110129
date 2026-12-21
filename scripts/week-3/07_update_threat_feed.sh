@@ -5,7 +5,10 @@
 #           -> sync_rpz.sh kiểm tra bằng Unbound tạm rồi mới reload. Lỗi thì trả lại bản cũ.
 set -euo pipefail
 BUCKET=${BUCKET:-dnsfw-24110129-logs}
-URL=${URLHAUS_URL:-https://urlhaus.abuse.ch/downloads/hostfile/}
+# URLhaus đã gỡ link tải hostfile không cần đăng nhập (HTTP 410, 21/12/2026).
+# Dùng bản hostfile dựng lại từ dữ liệu URLhaus (malware-filter, CC0, cập nhật 2 lần/ngày, chỉ tên miền còn hoạt động).
+# Có Auth-Key của abuse.ch thì đặt URLHAUS_URL + URLHAUS_AUTH_KEY để tải thẳng từ URLhaus.
+URL=${URLHAUS_URL:-https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts-online.txt}
 export AWS_DEFAULT_REGION=us-east-1
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
@@ -28,7 +31,7 @@ python3 /usr/local/bin/gen_threat_feed.py --hostfile "$TMP/urlhaus.txt" --extra 
 aws s3 cp "s3://$BUCKET/lists/threat-feed.rpz" "s3://$BUCKET/lists-archive/threat-feed-$STAMP.rpz" --only-show-errors || true
 aws s3 cp "$TMP/threat-feed.rpz" "s3://$BUCKET/lists/threat-feed.rpz" --only-show-errors
 if /usr/local/bin/sync_rpz.sh; then
-  echo "== XONG: threat-feed co $(grep -c 'CNAME \*\.' /etc/unbound/rpz/threat-feed.rpz) ten mien"
+  echo "== XONG: threat-feed co $(grep -c '^[^;].* CNAME \*\.$' /etc/unbound/rpz/threat-feed.rpz) ten mien"
 else
   echo "LOI: ban moi khong nap duoc, tra lai ban cu tren S3"
   aws s3 cp "s3://$BUCKET/lists-archive/threat-feed-$STAMP.rpz" "s3://$BUCKET/lists/threat-feed.rpz" --only-show-errors || true

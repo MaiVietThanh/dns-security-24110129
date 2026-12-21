@@ -47,3 +47,12 @@
 | [17](week-2/17-tc1-luu-luong-nen.png) | 17/12 | TC1 lưu lượng nền trên client: 13:25:05–13:55:08 UTC, 593 truy vấn trong 30 phút |
 | [18](week-2/18-athena-bi-chan.png) | 17/12 | `sql/02_blocked_alerted.sql`: đủ 5 zone (allowlist, blocklist, threat-feed, policy, watchlist ALERT), 684 ms, quét 6.69 KB |
 | [19](week-2/19-athena-top-ten-mien.png) | 17/12 | `sql/03_top_domains.sql`: top 20 tên miền, có các tên miền nền của TC1, 537 ms, quét 6.69 KB |
+
+## Tuần 3
+
+Ảnh terminal là phiên Session Manager trên EC2.
+
+| Ảnh | Ngày | Nội dung |
+|---|---|---|
+| [01](week-3/01-cai-dat-tuan3.png) | 21/12 | dns-fw `git pull` lên commit de5bbd8, chạy `08_install_week3.sh`: cài script threat feed, `/etc/cron.d/dnsfw` có 3 lịch (5 phút đẩy log, 30 phút tải RPZ, 02:00 UTC cập nhật threat feed) |
+| [02a](week-3/02a-urlhaus-410.png) | 21/12 | Lỗi: link hostfile cũ của URLhaus trả HTTP 410 (đã gỡ, nay phải có Auth-Key). Script không dừng hệ thống: chỉ dùng danh sách bổ sung, vẫn kiểm tra rồi nạp RPZ. Sửa: đổi nguồn sang bản hostfile dựng từ dữ liệu URLhaus (malware-filter) |
