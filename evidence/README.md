@@ -56,3 +56,10 @@
 |---|---|---|
 | [01](week-3/01-cai-dat-tuan3.png) | 21/12 | dns-fw `git pull` lên commit de5bbd8, chạy `08_install_week3.sh`: cài script threat feed, `/etc/cron.d/dnsfw` có 3 lịch (5 phút đẩy log, 30 phút tải RPZ, 02:00 UTC cập nhật threat feed) |
 | [02a](week-3/02a-urlhaus-410.png) | 21/12 | Lỗi: link hostfile cũ của URLhaus trả HTTP 410 (đã gỡ, nay phải có Auth-Key). Script không dừng hệ thống: chỉ dùng danh sách bổ sung, vẫn kiểm tra rồi nạp RPZ. Sửa: đổi nguồn sang bản hostfile dựng từ dữ liệu URLhaus (malware-filter) |
+| [02](week-3/02-cap-nhat-threat-feed.png) | 21/12 | Sau khi sửa nguồn (commit bc6ab49): tải 675 tên miền URLhaus, bổ sung 1 (`example.org`), 1 tên bị loại vì trùng allowlist, ghi 675 tên; Unbound kiểm tra rồi nạp `threat-feed` serial 2026122108 |
+| [03](week-3/03-tc3-threat-feed-that.png) | 21/12 | TC3 với tên miền thật trong feed URLhaus: client hỏi `123.ywxww.net` A và AAAA qua dns-fw 172.31.25.34, đều NOERROR, ANSWER 0 (NODATA), cờ `aa` do RPZ trả lời |
+| [03b](week-3/03b-log-rpz-nodata.png) | 21/12 | Log dns-fw: `rpz: applied [threat-feed] 123.ywxww.net. rpz-nodata 172.31.23.153` (đúng IP client), reply NOERROR |
+| [04a](week-3/04a-tc7-truoc.png) | 21/12 | TC7 trước: client hỏi `www.example.com`, có 2 IP |
+| [04b](week-3/04b-tc7-cap-nhat-s3.png) | 21/12 | TC7: thêm `www.example.com` vào `s3://dnsfw-24110129-logs/lists/threat-extra.txt`, chạy `update_threat_feed.sh`: bổ sung 2 tên, feed 676 tên, có dòng `www.example.com CNAME *.` |
+| [04c](week-3/04c-tc7-sau.png) | 21/12 | TC7 sau: client xoá cache, hỏi lại `www.example.com`: NOERROR, ANSWER 0, cờ `aa` (bị chặn NODATA) |
+| [05](week-3/05-s3-lists-archive.png) | 21/12 | S3 `lists-archive/`: 4 bản `threat-feed-<giờ UTC>.rpz` lưu trước mỗi lần cập nhật (346 B, 249 B khi chưa có URLhaus; 19.6 KB khi có 675 tên), dùng để khôi phục nếu bản mới lỗi |
