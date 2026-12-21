@@ -1,0 +1,4 @@
+# Tên miền độc hại bổ sung bằng tay (mỗi dòng 1 tên miền, dòng bắt đầu bằng # là ghi chú).
+# File này nằm trên S3: s3://dnsfw-24110129-logs/lists/threat-extra.txt
+# update_threat_feed.sh gộp file này với danh sách URLhaus rồi sinh threat-feed.rpz (trả NODATA).
+example.org
