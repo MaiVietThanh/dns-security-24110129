@@ -1,4 +1,4 @@
--- Dấu hiệu nghi vấn DNS tunneling (nhiều subdomain khác nhau, tên dài trong 10 phút). Dùng ở tuần 3, chưa chạy.
+-- Dấu hiệu nghi vấn DNS tunneling (nhiều subdomain khác nhau, tên dài trong 10 phút). Đã chạy 22/12: bắt đúng TC6 (300 subdomain, dài TB 68.6), TC1 17/12 không báo nhầm.
 -- Lọc theo dt để Athena chỉ đọc phân vùng cần thiết (giảm Data scanned). Đổi ngày cho đúng ngày chạy.
 WITH q AS (
   SELECT srcaddr, query_name,

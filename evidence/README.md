@@ -63,3 +63,9 @@
 | [04b](week-3/04b-tc7-cap-nhat-s3.png) | 21/12 | TC7: thêm `www.example.com` vào `s3://dnsfw-24110129-logs/lists/threat-extra.txt`, chạy `update_threat_feed.sh`: bổ sung 2 tên, feed 676 tên, có dòng `www.example.com CNAME *.` |
 | [04c](week-3/04c-tc7-sau.png) | 21/12 | TC7 sau: client xoá cache, hỏi lại `www.example.com`: NOERROR, ANSWER 0, cờ `aa` (bị chặn NODATA) |
 | [05](week-3/05-s3-lists-archive.png) | 21/12 | S3 `lists-archive/`: 4 bản `threat-feed-<giờ UTC>.rpz` lưu trước mỗi lần cập nhật (346 B, 249 B khi chưa có URLhaus; 19.6 KB khi có 675 tên), dùng để khôi phục nếu bản mới lỗi |
+| [06](week-3/06-tc6-tunnel.png) | 22/12 | TC6 tunneling trên client: 300 truy vấn TXT `<40 ký tự ngẫu nhiên>.<i>.tunnel-demo.example.com`, 06:45:56–06:47:32 UTC |
+| [07](week-3/07-tc6-dga.png) | 22/12 | TC6 DGA trên client: 100 tên miền `.com` ngẫu nhiên, 06:48:10–06:48:41 UTC |
+| [08](week-3/08-athena-nxdomain-txt.png) | 22/12 | `sql/04` theo ngày, client 172.31.23.153: 17/12 (TC1) 727 truy vấn, NXDOMAIN 1.1%, TXT 0%; 22/12 (TC6) 428 truy vấn, NXDOMAIN 23.4% (100 = đúng số tên DGA), TXT 70.1% (300 = đúng số truy vấn tunneling). 535 ms, quét 26.68 KB |
+| [09](week-3/09-athena-tunneling.png) | 22/12 | `sql/05` (từ 12/12 đến nay, cửa sổ 10 phút, ngưỡng > 100 subdomain và độ dài TB > 50): đúng 1 dòng, cửa sổ 06:40 UTC 22/12, client 172.31.23.153, `example.com`, 300 truy vấn, 300 subdomain khác nhau, dài TB 68.6. Không có dòng nào của các ngày khác (kể cả TC1 17/12). 597 ms, quét 32.50 KB |
+| [10](week-3/10-athena-tc1-khong-bao-nham.png) | 22/12 | `sql/05` chỉ ngày 17/12 (TC1 lưu lượng nền 593 truy vấn): 0 dòng, không báo nhầm với ngưỡng 100 subdomain / độ dài TB 50. 758 ms, quét 13.27 KB |
+| [11](week-3/11-athena-saved-queries.png) | 22/12 | Athena Saved queries: `04_nxdomain_txt_ratio`, `05_tunneling_suspect` (workgroup primary) |
