@@ -69,3 +69,16 @@
 | [09](week-3/09-athena-tunneling.png) | 22/12 | `sql/05` (từ 12/12 đến nay, cửa sổ 10 phút, ngưỡng > 100 subdomain và độ dài TB > 50): đúng 1 dòng, cửa sổ 06:40 UTC 22/12, client 172.31.23.153, `example.com`, 300 truy vấn, 300 subdomain khác nhau, dài TB 68.6. Không có dòng nào của các ngày khác (kể cả TC1 17/12). 597 ms, quét 32.50 KB |
 | [10](week-3/10-athena-tc1-khong-bao-nham.png) | 22/12 | `sql/05` chỉ ngày 17/12 (TC1 lưu lượng nền 593 truy vấn): 0 dòng, không báo nhầm với ngưỡng 100 subdomain / độ dài TB 50. 758 ms, quét 13.27 KB |
 | [11](week-3/11-athena-saved-queries.png) | 22/12 | Athena Saved queries: `04_nxdomain_txt_ratio`, `05_tunneling_suspect` (workgroup primary) |
+| [12](week-3/12-cwagent-running.png) | 23/12 | dns-fw lên commit 6d95089, chạy `11_setup_cwagent.sh`: cài amazon-cloudwatch-agent 1.300075.0, cấu hình hợp lệ, `"status": "running"` (12:39:47 UTC) |
+| [13](week-3/13-log-group-unbound.png) | 23/12 | Log group `dnsfw-querylogs` (retention 1 tuần): stream `i-0c3efaf84ed1fe0c1-unbound` do agent tạo, sự kiện cuối 12:39:49 UTC; chưa có metric filter |
+| [14](week-3/14-tao-alarm.png) | 23/12 | CloudShell chạy `12_create_alarm.sh`: thử pattern khớp đúng dòng 1 2 3 (blocklist, threat-feed, policy), không khớp allowlist và watchlist; tạo metric filter và alarm `dnsfw-blocked-queries` (ngưỡng 1.0, trạng thái ban đầu INSUFFICIENT_DATA) gửi SNS `dnsfw-alerts` |
+| [15](week-3/15-alarm-in-alarm.png) | 23/12 | Client hỏi `example.net` 3 lần (bị blocklist chặn, `+short` không in IP); alarm `dnsfw-blocked-queries` chuyển sang **In alarm**, Actions enabled (12:4x UTC) |
+| [16](week-3/16-email-canh-bao.png) | 23/12 | Email SNS "ALARM: dnsfw-blocked-queries" lúc 12:44:10 UTC: OK → ALARM vì datapoint 3.0 (12:43, đúng 3 truy vấn bị chặn) ≥ ngưỡng 1.0. Link hủy đăng ký đã làm mờ (email cá nhân) |
+| [16b](week-3/16b-email-ok.png) | 23/12 | Email "OK": 12:43:10 INSUFFICIENT_DATA → OK (alarm mới tạo); 12:45:10 ALARM → OK (hết truy vấn bị chặn). Link hủy đăng ký đã làm mờ |
+| [17a](week-3/17a-s3-block-public.png) | 23/12 | Rà soát bảo mật: bucket `dnsfw-24110129-logs` Block all public access = On, không có bucket policy |
+| [17b](week-3/17b-s3-ma-hoa.png) | 23/12 | Default encryption SSE-S3, Bucket Key bật, chặn SSE-C |
+| [18](week-3/18-dnsfw-sg.png) | 23/12 | `dnsfw-sg` (sg-08ac2373238490e85) inbound: DNS UDP/TCP 53 và HTTP 80 chỉ từ 172.31.0.0/16, không mở 0.0.0.0/0 |
+| [19](week-3/19-git-grep-khong-lo-bi-mat.png) | 23/12 | Dùng `git grep` tìm chuỗi khoá AWS, khoá riêng RSA/OpenSSH và mật khẩu trong repo: không có kết quả, không lộ thông tin bí mật |
+| [20](week-3/20-tc8-truoc-khi-siet.png) | 23/12 | TC8 trước khi siết `client-sg` (13:01:37 UTC): client hỏi thẳng 8.8.8.8, 1.1.1.1, 169.254.169.253 đều có IP thật của `example.net` (né được dns-fw); đường bình thường qua dns-fw vẫn NXDOMAIN |
+| [21](week-3/21-client-sg-outbound.png) | 23/12 | Siết outbound của `client-sg` (sg-0517c87c925a2d1a5): bỏ All traffic, chỉ còn HTTPS 443 và HTTP 80 ra 0.0.0.0/0, DNS UDP/TCP 53 tới dns-fw 172.31.25.34/32 |
+| [22](week-3/22-tc8-sau-khi-siet.png) | 23/12 | TC8 sau khi siết (13:05:05 UTC): 8.8.8.8 và 1.1.1.1 hết giờ (bị SG chặn); Amazon DNS 169.254.169.253 vẫn trả IP (giới hạn đã biết: SG/NACL không lọc được Amazon DNS); qua dns-fw vẫn NXDOMAIN |
