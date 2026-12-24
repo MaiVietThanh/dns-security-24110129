@@ -4,7 +4,7 @@
 # Làm: cài gói, lấy cấu hình từ repo GitHub, đưa 5 file RPZ lên S3, nạp RPZ, bật Unbound và nginx.
 set -euo pipefail
 REPO=https://github.com/MaiVietThanh/dns-security-24110129.git
-BUCKET=dnsfw-24110129-logs
+BUCKET=${BUCKET:-dnsfw-24110129-logs}   # CloudFormation truyen bucket rieng qua bien BUCKET
 export AWS_DEFAULT_REGION=us-east-1
 
 echo "== 1. Cai goi"

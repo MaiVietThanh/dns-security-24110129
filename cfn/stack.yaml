@@ -1,0 +1,189 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  DNS Security (Mai Viet Thanh, 24110129) - dung lai toan bo he thong: S3 bucket, 2 security group,
+  EC2 dns-fw (Unbound + RPZ + nginx + ship_logs + CloudWatch agent), EC2 client,
+  SNS email, metric filter va alarm. Chay trong AWS Academy Learner Lab, us-east-1.
+  Khong tao IAM role: EC2 dung LabInstanceProfile co san.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC mac dinh (vd vpc-0e5911969f4e2ce36)
+  VpcCidr:
+    Type: String
+    Default: 172.31.0.0/16
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  InstanceProfile:
+    Type: String
+    Default: LabInstanceProfile
+  RepoUrl:
+    Type: String
+    Default: https://github.com/MaiVietThanh/dns-security-24110129.git
+  LogGroupName:
+    Type: String
+    Default: dnsfw-querylogs
+    Description: Log group da tao o tuan 1 (CloudWatch agent ghi vao day)
+  AlertEmail:
+    Type: String
+    Description: Email nhan canh bao (phai bam Confirm trong email AWS gui)
+
+Resources:
+  LogsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      # Khong dat ten: CloudFormation tu sinh ten duy nhat, dung lai stack nhieu lan khong bi trung
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: xoa-sau-30-ngay, Status: Enabled, ExpirationInDays: 30 }
+      Tags:
+        - { Key: Name, Value: dnsfw-logs-cfn }
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+
+  DnsFwSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: dnsfw-sg-cfn
+      GroupDescription: dns-fw - DNS 53 va trang chan 80 chi tu trong VPC
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: udp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcCidr }
+        - { IpProtocol: tcp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcCidr }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: !Ref VpcCidr }
+      Tags:
+        - { Key: Name, Value: dnsfw-sg-cfn }
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+
+  ClientSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: client-sg-cfn
+      GroupDescription: client - khong mo cong vao; ra ngoai chi 80/443, DNS chi toi dns-fw
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0 }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0 }
+        - { IpProtocol: udp, FromPort: 53, ToPort: 53, DestinationSecurityGroupId: !Ref DnsFwSG }
+        - { IpProtocol: tcp, FromPort: 53, ToPort: 53, DestinationSecurityGroupId: !Ref DnsFwSG }
+      Tags:
+        - { Key: Name, Value: client-sg-cfn }
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+
+  DnsFwInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.micro
+      IamInstanceProfile: !Ref InstanceProfile
+      SecurityGroupIds: [!Ref DnsFwSG]
+      MetadataOptions: { HttpTokens: required }
+      Tags:
+        - { Key: Name, Value: dns-fw-cfn }
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > /var/log/dnsfw-userdata.log 2>&1
+          set -x
+          export BUCKET=${LogsBucket}
+          dnf install -y git
+          git clone -q --depth 1 ${RepoUrl} /opt/dnsfw
+          bash /opt/dnsfw/scripts/week-2/01_setup_dnsfw.sh
+          bash /opt/dnsfw/scripts/week-3/08_install_week3.sh
+          bash /opt/dnsfw/scripts/week-3/11_setup_cwagent.sh
+          /usr/local/bin/update_threat_feed.sh || true
+          echo "USERDATA XONG $(date -u)"
+
+  ClientInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.micro
+      IamInstanceProfile: !Ref InstanceProfile
+      SecurityGroupIds: [!Ref ClientSG]
+      MetadataOptions: { HttpTokens: required }
+      Tags:
+        - { Key: Name, Value: client-cfn }
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            exec > /var/log/dnsfw-userdata.log 2>&1
+            set -x
+            dnf install -y git bind-utils
+            git clone -q --depth 1 ${RepoUrl} /opt/dnsfw
+            # Doi dns-fw san sang (toi da 15 phut) roi moi tro DNS, tranh mat ket noi Session Manager
+            for i in $(seq 1 90); do
+              dig +time=2 +tries=1 @${DnsFwIp} amazon.com A | grep -q 'status: NOERROR' && break
+              sleep 10
+            done
+            bash /opt/dnsfw/scripts/week-2/03_setup_client.sh ${DnsFwIp}
+            echo "USERDATA XONG $(date -u)"
+          - DnsFwIp: !GetAtt DnsFwInstance.PrivateIp
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: dnsfw-alerts-cfn
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref AlertEmail }
+      Tags:
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+
+  BlockedFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref LogGroupName
+      FilterName: dnsfw-blocked-cfn
+      FilterPattern: '?"[blocklist]" ?"[threat-feed]" ?"[policy]"'
+      MetricTransformations:
+        - { MetricName: BlockedQueriesCfn, MetricNamespace: DNSFW, MetricValue: "1", DefaultValue: 0 }
+
+  BlockedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    DependsOn: BlockedFilter
+    Properties:
+      AlarmName: dnsfw-blocked-queries-cfn
+      AlarmDescription: DNS firewall chan truy van (blocklist/threat-feed/policy)
+      Namespace: DNSFW
+      MetricName: BlockedQueriesCfn
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+      Tags:
+        - { Key: Project, Value: dns-security }
+        - { Key: Owner, Value: "24110129" }
+
+Outputs:
+  LogsBucketName:
+    Value: !Ref LogsBucket
+  DnsFwPrivateIp:
+    Value: !GetAtt DnsFwInstance.PrivateIp
+  DnsFwInstanceId:
+    Value: !Ref DnsFwInstance
+  ClientInstanceId:
+    Value: !Ref ClientInstance
+  AlertTopicArn:
+    Value: !Ref AlertTopic
