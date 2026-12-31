@@ -88,3 +88,19 @@
 | [26](week-3/26-cfn-test-cases.png) | 24/12 | Hệ thống dựng bằng CloudFormation chạy đúng: UserData XONG 07:50:58 UTC; trên client-cfn TC0/TC0b có IP, TC2 NXDOMAIN, TC3 NODATA, TC4 facebook.com → 172.31.9.180 + trang chặn, TC5 có IP |
 | [27a](week-3/27a-cfn-empty-bucket.png) | 24/12 | Dọn dẹp: làm rỗng bucket của stack (7 object, 21.3 KB) trước khi xoá stack |
 | [27b](week-3/27b-cfn-delete-stack.png) | 24/12 | Đã xoá stack `dnsfw-stack` (Delete initiated, stack không còn trong danh sách Active); stack Learner Lab giữ nguyên |
+
+## Tuần 4
+
+| Ảnh | Ngày | Nội dung |
+|---|---|---|
+| [01](week-4/01-kiem-thu-tong-the.png) | 31/12 | Kiểm thử tổng thể trên client (03:28 UTC): chặn đúng 8/8 (blocklist, threat-feed, TC7, policy, tên miền độc hại thật), chặn nhầm 0/11 (tên miền phổ biến + dịch vụ AWS); độ trễ khi đã có cache 0 ms cả qua dns-fw lẫn Amazon DNS, tên chưa có cache qua dns-fw 10 ms |
+| [02](week-4/02-benchmark.png) | 31/12 | Benchmark (03:29 UTC): 2000 truy vấn, 20 luồng trong 15,0 giây = 133 truy vấn/giây, sau đó 20/20 truy vấn thử vẫn trả lời. Con số bị giới hạn bởi client t3.micro (mỗi truy vấn chạy một tiến trình `dig`), chưa phải giới hạn của dns-fw |
+| [03a](week-4/03a-tc9-khong-tu-khoi-phuc.png) | 31/12 | TC9 trước khi sửa (03:31:04 UTC): systemd `Restart=no`, kill -9 Unbound thì sau 30 giây vẫn không tự chạy lại, client mất DNS (fail-closed); script tự `systemctl start` lại |
+| [03b](week-4/03b-tc9-tu-khoi-phuc.png) | 31/12 | TC9 sau khi sửa (03:32:27 UTC): thêm drop-in systemd `Restart=on-failure`, `RestartSec=2`; kill -9 Unbound thì tự khôi phục sau 2,6 giây |
+| [04a](week-4/04a-tao-dashboard.png) | 31/12 | Tạo CloudWatch dashboard `dnsfw-dashboard` bằng `16_create_dashboard.sh` trong CloudShell (không lỗi kiểm tra); client đang tạo truy vấn thử |
+| [04b](week-4/04b-dashboard.png) | 31/12 | Dashboard `dnsfw-dashboard` (3 giờ gần nhất): biểu đồ truy vấn bị chặn vọt lên khoảng 600/phút lúc benchmark 03:29 UTC; alarm `dnsfw-blocked-queries`; số lần áp dụng theo 5 zone RPZ; 20 dòng log `rpz: applied` mới nhất (facebook.com → policy) |
+| [05a](week-4/05a-athena-khong-loc-dt.png) | 31/12 | `sql/06` câu A, không lọc `dt`: 5139 truy vấn (658 BLOCK), quét 57,94 KB, chạy 674 ms |
+| [05b](week-4/05b-athena-loc-dt.png) | 31/12 | `sql/06` câu B, chỉ `dt = '2026-12-22'`: 468 truy vấn, quét 14,33 KB (ít hơn khoảng 4 lần), chạy 399 ms |
+| [05c](week-4/05c-athena-truy-van-bi-chan.png) | 31/12 | Athena liệt kê 20 truy vấn BLOCK mới nhất ngày 31/12 từ client 172.31.23.153: facebook.com (policy), example.org (threat-feed), example.net (blocklist), khớp giờ chạy kiểm thử 03:29–03:36 UTC |
+| [06a](week-4/06a-learner-lab-da-dung.png) | 31/12 | Learner Lab: đã dùng 0,8 USD trên ngân sách 50 USD (03:42 UTC 31/12) |
+| [06b](week-4/06b-billing.png) | 31/12 | Billing and Cost Management: chi phí tháng 12 tính đến 31/12 là 0,78 USD, dự báo cả tháng 0,82 USD; tháng 11 là 0 USD (các cột tháng 7–9 là chi phí cũ của tài khoản, có trước đồ án) |

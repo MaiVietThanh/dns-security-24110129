@@ -33,6 +33,10 @@ install -m 755 /opt/dnsfw/scripts/week-2/02_sync_rpz.sh /usr/local/bin/sync_rpz.
 
 echo "== 5. Bat Unbound"
 unbound-checkconf
+# TC9 (31/12): mac dinh Restart=no, Unbound bi kill thi client mat DNS -> cho systemd tu chay lai sau 2 giay
+mkdir -p /etc/systemd/system/unbound.service.d
+printf '[Service]\nRestart=on-failure\nRestartSec=2\n' > /etc/systemd/system/unbound.service.d/restart.conf
+systemctl daemon-reload
 systemctl enable unbound
 systemctl restart unbound
 sleep 2
