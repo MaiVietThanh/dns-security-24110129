@@ -104,3 +104,4 @@
 | [05c](week-4/05c-athena-truy-van-bi-chan.png) | 31/12 | Athena liệt kê 20 truy vấn BLOCK mới nhất ngày 31/12 từ client 172.31.23.153: facebook.com (policy), example.org (threat-feed), example.net (blocklist), khớp giờ chạy kiểm thử 03:29–03:36 UTC |
 | [06a](week-4/06a-learner-lab-da-dung.png) | 31/12 | Learner Lab: đã dùng 0,8 USD trên ngân sách 50 USD (03:42 UTC 31/12) |
 | [06b](week-4/06b-billing.png) | 31/12 | Billing and Cost Management: chi phí tháng 12 tính đến 31/12 là 0,78 USD, dự báo cả tháng 0,82 USD; tháng 11 là 0 USD (các cột tháng 7–9 là chi phí cũ của tài khoản, có trước đồ án) |
+| [07](week-4/07-tc8b-nftables.png) | 01/01 | TC8b (15:10 UTC): trước khi chặn, client vẫn hỏi thẳng được Amazon DNS 169.254.169.253 (NOERROR); sau khi bật nftables trên client (`17_tc8b_chan_dns_tren_client.sh apply`) cả 8.8.8.8, 1.1.1.1, 169.254.169.253 đều hết giờ, qua dns-fw vẫn chạy bình thường, bộ đếm chặn 3 gói |
