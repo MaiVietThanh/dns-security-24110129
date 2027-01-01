@@ -1,5 +1,5 @@
 -- Dấu hiệu nghi vấn DNS tunneling (nhiều subdomain khác nhau, tên dài trong 10 phút). Đã chạy 22/12: bắt đúng TC6 (300 subdomain, dài TB 68.6), TC1 17/12 không báo nhầm.
--- Lọc theo dt để Athena chỉ đọc phân vùng cần thiết (giảm Data scanned). Đổi ngày cho đúng ngày chạy.
+-- Chạy trên toàn bộ các ngày, không cần sửa ngày.
 WITH q AS (
   SELECT srcaddr, query_name,
          from_unixtime(floor(to_unixtime(from_iso8601_timestamp(query_timestamp)) / 600) * 600)
@@ -7,7 +7,7 @@ WITH q AS (
          regexp_extract(query_name, '^(.+)\.([^.]+\.[^.]+)\.$', 1) AS sub,
          regexp_extract(query_name, '^(.+)\.([^.]+\.[^.]+)\.$', 2) AS parent
   FROM dnslogs.query_logs
-  WHERE dt >= '2026-12-12' AND event = 'reply'
+  WHERE event = 'reply'
 )
 SELECT window_10m, srcaddr, parent,
        COUNT(*) AS queries, COUNT(DISTINCT sub) AS unique_subs,
